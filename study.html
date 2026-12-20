@@ -8,7 +8,7 @@
 <meta name="jc-version" content="2026.12.19-summit-john">
 <title>学习地图 · John Class</title>
 <meta name="theme-color" content="#20a7da">
-<script>
+<meta name="jc-sync" content="05-20261220"><script src="camp-config.js?v=0512"></script><script src="jc-study.js?v=0512"></script><script>
 /* © John Class · 使用正式入口，保留微信分享参数。 */
 const jcPrimary = location.origin === 'https://johnclass666.github.io' &&
   (location.pathname === '/john-class' || location.pathname.startsWith('/john-class/'));
@@ -18,7 +18,7 @@ if (jcPrimary && location.pathname === '/john-class') {
   base.href = '/john-class/';
   document.head.appendChild(base);
 }
-const jcRun = jcOfficial;
+const jcRun = jcOfficial&&window.JCStudy?.allowed;
 if(jcRun)document.documentElement.setAttribute('data-jc','live');
 if(jcRun){
   const daily=document.createElement('script');
@@ -517,17 +517,12 @@ document.getElementById('toolGrid').innerHTML = TOOLS.map(t=>`
   </a>`).join('');
 
 (function(){
-  const n = localStorage.getItem('jc_username')||'';
+  const n = window.JCStudy.storage.getItem('jc_username')||'';
   if(n) document.getElementById('nameTag').textContent = '当前：'+n+' · 切换';
 })();
-function changeName(){
-  if(confirm('要切换名字吗？进度和分数不会丢失。')){
-    localStorage.removeItem('jc_username');
-    window.location.href='start.html';
-  }
-}
+function changeName(){if(confirm('要切换学员吗？当前账号的进度会保留。'))window.JCStudy.switchUser()}
 // ── 公共栏 ──
-const BULLETIN_PWD='sw745896';
+
 const BULLETIN_CACHE='jc_bulletin_cache';
 var SB_URL='https://ghunrrtrdgicbmixsqrc.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdodW5ycnRyZGdpY2JtaXhzcXJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3Mzg3OTMsImV4cCI6MjA5NjMxNDc5M30.n3_yRr6iR0gtEo7HSxGWO1jBGs1aaALAchVhqjgnOqs';
@@ -542,74 +537,21 @@ function _bulletinRender(text){
 }
 function bulletinInit(){
   // 先用缓存快速渲染，再从 Supabase 拉最新
-  _bulletinRender(localStorage.getItem(BULLETIN_CACHE)||'');
-  fetch(SB_URL+'/rest/v1/bulletin?id=eq.global&select=content',{
+  _bulletinRender(window.JCStudy.storage.getItem(BULLETIN_CACHE)||'');
+  window.JCStudy.request(SB_URL+'/rest/v1/bulletin?id=eq.global&select=content',{
     headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
   }).then(function(r){return r.json();}).then(function(rows){
     var text=(rows&&rows[0])?rows[0].content||'':'';
-    localStorage.setItem(BULLETIN_CACHE,text);
+    window.JCStudy.storage.setItem(BULLETIN_CACHE,text);
     _bulletinRender(text);
   }).catch(function(){/* 离线时保留缓存 */});
 }
-function bulletinDblClick(){
-  var box=document.getElementById('bulletinBox');
-  box.innerHTML=`<div class="bulletin-box-title">🔒 请输入编辑密码</div>
-    <input class="bulletin-input" id="bPwd" type="password" placeholder="密码" autocomplete="off">
-    <div class="bulletin-err" id="bErr"></div>
-    <div class="bulletin-btns">
-      <button class="bulletin-btn sec" onclick="bulletinClose()">取消</button>
-      <button class="bulletin-btn primary" onclick="bulletinCheckPwd()">确认</button>
-    </div>`;
-  document.getElementById('bulletinModal').classList.add('show');
-  setTimeout(()=>{var i=document.getElementById('bPwd');if(i)i.focus();},180);
-  document.getElementById('bPwd').onkeydown=function(e){if(e.key==='Enter')bulletinCheckPwd();};
-}
-function bulletinCheckPwd(){
-  var val=document.getElementById('bPwd').value;
-  if(val!==BULLETIN_PWD){
-    document.getElementById('bErr').textContent='密码错误，请重试';
-    document.getElementById('bPwd').value='';
-    document.getElementById('bPwd').focus();return;
-  }
-  var box=document.getElementById('bulletinBox');
-  var escaped=_bulletinCurText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  box.innerHTML=`<div class="bulletin-box-title">✏️ 编辑公告栏</div>
-    <textarea class="bulletin-textarea" id="bText" placeholder="输入公告内容，支持换行...">${escaped}</textarea>
-    <div class="bulletin-err" id="bSaveErr"></div>
-    <div class="bulletin-btns">
-      <button class="bulletin-btn sec" onclick="bulletinClose()">取消</button>
-      <button class="bulletin-btn primary" id="bSaveBtn" onclick="bulletinSave()">保存</button>
-    </div>`;
-  setTimeout(()=>{var t=document.getElementById('bText');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length);}},80);
-}
-function bulletinSave(){
-  var val=document.getElementById('bText').value.trim();
-  var saveBtn=document.getElementById('bSaveBtn');
-  var errEl=document.getElementById('bSaveErr');
-  if(saveBtn)saveBtn.disabled=true;
-  fetch(SB_URL+'/rest/v1/bulletin',{
-    method:'POST',
-    headers:{
-      'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,
-      'Content-Type':'application/json',
-      'Prefer':'resolution=merge-duplicates'
-    },
-    body:JSON.stringify({id:'global',content:val,updated_at:new Date().toISOString()})
-  }).then(function(r){
-    if(!r.ok)throw new Error('保存失败 '+r.status);
-    localStorage.setItem(BULLETIN_CACHE,val);
-    _bulletinRender(val);
-    bulletinClose();
-  }).catch(function(err){
-    if(errEl)errEl.textContent='网络错误，请重试';
-    if(saveBtn)saveBtn.disabled=false;
-  });
-}
+function bulletinDblClick(){return false;}
 function bulletinClose(){document.getElementById('bulletinModal').classList.remove('show');}
 function bulletinModalBg(e){if(e.target===document.getElementById('bulletinModal'))bulletinClose();}
 bulletinInit();
 
-function reportName(){return localStorage.getItem('jc_username')||localStorage.getItem('jc_student_name')||'同学';}
+function reportName(){return window.JCStudy.storage.getItem('jc_username')||window.JCStudy.storage.getItem('jc_student_name')||'同学';}
 function reportDate(){var d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');}
 function escReport(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function dailyReportData(){
@@ -754,7 +696,7 @@ window.addEventListener('pageshow',function(){
   setTimeout(cleanup, 420);
 })();
 
-Object.assign(window,{changeName,_bulletinRender,bulletinInit,bulletinDblClick,bulletinCheckPwd,bulletinSave,bulletinClose,bulletinModalBg,reportName,reportDate,escReport,dailyReportData,reportCardHTML,openDailyReport,closeDailyReport,reportModalBg,saveDailyReportImage,go});
+Object.assign(window,{changeName,_bulletinRender,bulletinInit,bulletinDblClick,bulletinClose,bulletinModalBg,reportName,reportDate,escReport,dailyReportData,reportCardHTML,openDailyReport,closeDailyReport,reportModalBg,saveDailyReportImage,go});
 
 })();
 }
@@ -950,5 +892,5 @@ new MutationObserver(()=>{
 })();
 }
 </script>
-</body>
+<link rel="stylesheet" href="camp-entry.css?v=0512"><script src="camp-entry.js?v=0512"></script></body>
 </html>
