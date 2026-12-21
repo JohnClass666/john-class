@@ -1,8 +1,13 @@
-/* John Class | 微信和浏览器共用的营地 · 2026-12-20 */
+/* John Class | 微信和浏览器共用的营地 · 2026-12-21 */
 (function(){
  'use strict';
- const file=decodeURIComponent(location.pathname.split('/').pop()||'index.html');
- const project=location.origin==='https://john-class.pages.dev'||(location.origin==='https://johnclass666.github.io'&&(location.pathname==='/john-class'||location.pathname.startsWith('/john-class/')));
+ // Cloudflare Pages strips .html. Resolve its clean URLs before guest and module checks.
+ const pagesHost=location.origin==='https://john-class.pages.dev';
+ const rawLeaf=location.pathname.split('/').pop()||'index.html';
+ let leaf=rawLeaf;
+ try{leaf=decodeURIComponent(rawLeaf)}catch{}
+ const file=pagesHost && !leaf.includes('.') ? leaf+'.html' : leaf;
+ const project=pagesHost||(location.origin==='https://johnclass666.github.io'&&(location.pathname==='/john-class'||location.pathname.startsWith('/john-class/')));
  const cfg=window.JCCampConfig;
  const modules=Object.freeze({'vocab.html':'vocab','exam.html':'exam','grammar_adventure.html':'grammar','survival-english.html':'survival','writing.html':'writing','programmer-pronunciation.html':'programmer.speak','programmer-oral.html':'programmer.oral','vocab-programmer.html':'programmer.vocab'});
  function read(k){try{return localStorage.getItem(k)}catch{return null}}
@@ -12,7 +17,7 @@
  const storeKey=n=>'jc_camp_key:'+n;
  const actor=read('jc_username')||'',key=read(storeKey(actor));
  const verified=!!(actor&&actor!=='同学'&&okKey(key)&&read('jc04:active')===actor);
- const free=file==='start.html'||file==='teacher.html';
+ const free=(file==='start.html'||file==='teacher.html')&&(!pagesHost||location.pathname.split('/').length===2);
  const allowed=project&&(free||verified);
  const send=window.fetch.bind(window);
  const msgMap={device_required:'当前设备没有同步权限，请返回昵称页。',device_readonly:'请用已绑定的设备打开。换手机请联系 John 重新绑定。',unknown_nickname:'没有找到这个昵称，请核对或勾选首次注册。',invalid_name:'请换一个有效昵称。',stale_progress:'云端的进度有更新，本次未覆盖，请重新打开本页。',progress_would_decrease:'本次记录不完整，已保留云端进度，请重新打开本页。',stale_bookmarks:'收藏已更新，请重新打开精读。',week_changed:'周次已变化，请重新打开本页。',invalid_message:'请去掉尖括号或缩短宣言。',too_long:'昵称太长，首次注册最多 20 个字。',local:'请允许微信保存网站数据后重试。',taken:'昵称已经使用，老学员请取消勾选。',missing:'请先填写昵称。',identity:'已切换账号，请从首页重新进入。',not_ready:'同步服务暂未开放，请稍后再试。',unavailable:'网络暂时不可用，请检查网络后重试。'};
@@ -189,7 +194,7 @@
   try{return (await study('board',{table:'weekly_scores',metric})).rows}
   catch(e){notify(e);throw e}
  }
- window.JCStudy=Object.freeze({allowed,verified,login,request,week,weekly,switchUser,storage,notify,release:'05-20261220'});
+ window.JCStudy=Object.freeze({allowed,verified,login,request,week,weekly,switchUser,storage,notify,release:'05b-20261221'});
  if(!project||free)return;
  if(!allowed){location.replace('start.html');return}
  function refresh(){if(!nowActive())location.replace('start.html')}
