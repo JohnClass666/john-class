@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>单词大冒险 · John Class</title>
 <meta name="author" content="John Class"><meta name="jc-version" content="savanna-20261219-sync2">
-<meta name="jc-sync" content="05-20261220"><script src="camp-config.js?v=0512"></script><script src="jc-study.js?v=0512"></script><script>
+<meta name="jc-sync" content="05b-20261221"><script src="camp-config.js?v=0512"></script><script src="jc-study.js?v=20261221b"></script><script>
 /* © John Class · 仅供官方站点使用 */
 const jcPrimary=location.origin==='https://johnclass666.github.io'&&(location.pathname==='/john-class'||location.pathname.startsWith('/john-class/'));
 const jcRun=(jcPrimary||location.origin==='https://john-class.pages.dev')&&window.JCStudy?.allowed;
@@ -16152,7 +16152,7 @@ async function speedGetLBRemote(grade){
 function speedRenderLB(lb){
  if(!lb.length)return '<div style="text-align:center;color:var(--faint);font-size:13px;padding:12px">暂无记录，快来创造第一个！</div>';
  return lb.map((r,i)=>`<div class="speed-lb-row">
-  <div class="speed-lb-rank r${i+1}"><i aria-hidden="true" class="j-animal" data-i="${i}"></i><b>${i+1}</b></div>
+  <div class="speed-lb-rank r${i+1}"><i aria-hidden="true" class="j-animal jcSlot" data-jcp="${encodeURIComponent(r.name)}" data-i="${i}"></i><b>${i+1}</b></div>
   <div class="speed-lb-name">${esc(r.name)}</div>
   <div class="speed-lb-score">${esc(String(r.score))} 题</div></div>`).join('');
 }
@@ -16891,7 +16891,7 @@ function exemptReward(then){const m=document.getElementById("modal");
  m.querySelector("#ok").onclick=()=>{m.classList.remove("show");sfx.tap();then();};
  m.querySelector("#save").onclick=()=>{sfx.tap();drawExempt();};
 }
-function drawExempt(){const W=750,H=900,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+async function drawExempt(){const W=750,H=900,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#fffbe3");g.addColorStop(1,"#ffdf8d");x.fillStyle=g;x.fillRect(0,0,W,H);
  const img=new Image();img.onload=()=>{
   const av=120,ay=110;x.save();x.beginPath();x.arc(W/2,ay+av/2,av/2,0,7);x.clip();x.drawImage(img,(W-av)/2,ay,av,av);x.restore();
@@ -16901,7 +16901,7 @@ function drawExempt(){const W=750,H=900,c=document.createElement("canvas");c.wid
   x.font="100px -apple-system,sans-serif";x.fillText("🎟️",W/2,ay+av+290);
   x.fillStyle="#815025";x.font="400 20px -apple-system,sans-serif";x.fillText("截图发给 "+JOHN_WECHAT+"，告知下次单词免考",W/2,H-80);
   const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=S.name+"_单词免考券.png";a.click();
- };img.src=AVATAR;}
+ };img.src=(await window.jcOwnCardImage?.())||AVATAR;}
 
 /* 8选项构建函数（怪物副本专用，全书取干扰项） */
 function build8cn(w){
@@ -17152,7 +17152,7 @@ SCREENS.monster=function(){
 function showResult(title,acc,next){clear();const lv=realLevelOf(points());const soonN=soonWords().length;
  const canBrag=(acc.maxCombo||0)>=BRAG_COMBO;
  const d=document.createElement("div");d.className="screen active res";
- d.innerHTML=`<div class="ava"></div><div class="rk">${title}</div>
+ d.innerHTML=`<div class="ava"><span class="jcSlot jcVocab" data-jcp="@me" aria-hidden="true"></span></div><div class="rk">${title}</div>
   <div class="huge big">+${acc.gain}</div><div class="rl">本次获得积分</div>
   <div class="stats"><div class="st"><b>${acc.got}</b><span>答对 / 记得</span></div><div class="st"><b>${acc.maxCombo||0}</b><span>最高连击</span></div><div class="st"><b>${lv.name}</b><span>当前等级</span></div></div>
   ${canBrag?`<button class="btn accent" id="brag">🔥 向 ${JOHN_WECHAT} 炫耀 ${acc.maxCombo} 连击</button>`:""}
@@ -17175,7 +17175,7 @@ function bragScreen(kind,val,backFn){clear();
  d.innerHTML=`
   <div class="bar"><button class="back" id="bk">‹</button><div class="htitle">向 ${JOHN_WECHAT} 炫耀</div></div>
   <div class="brag-card" id="bragcard">
-    <div class="ava"></div>
+    <div class="ava"><span class="jcSlot jcVocab" data-jcp="@me" aria-hidden="true"></span></div>
     <div class="bk">${bk}</div>
     <div class="bt">${bt}</div>
     <div class="bs">${bs} · ${esc(S.name)}</div>
@@ -17201,7 +17201,7 @@ function bragScreen(kind,val,backFn){clear();
    setTimeout(()=>{this.textContent="复制";this.style.background="";this.style.color="";},2000);
  };
 }
-function drawBrag(kind,val,bt,bn){const W=750,H=900,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+async function drawBrag(kind,val,bt,bn){const W=750,H=900,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#fffbe3");g.addColorStop(1,"#ffdf8d");x.fillStyle=g;x.fillRect(0,0,W,H);
  const img=new Image();img.onload=()=>{
   const av=120,ax=(W-av)/2,ay=120;x.save();x.beginPath();x.arc(W/2,ay+av/2,av/2,0,7);x.clip();x.drawImage(img,ax,ay,av,av);x.restore();
@@ -17212,7 +17212,7 @@ function drawBrag(kind,val,bt,bn){const W=750,H=900,c=document.createElement("ca
   x.fillStyle="#00816d";x.font="800 90px -apple-system,sans-serif";x.fillText(bn,W/2,ay+av+290);
   x.fillStyle="#815025";x.font="400 20px -apple-system,sans-serif";x.fillText("发微信给 "+JOHN_WECHAT+" 炫耀一下吧",W/2,H-80);
   const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=`${S.name}_炫耀卡.png`;a.click();
- };img.src=AVATAR;}
+ };img.src=(await window.jcOwnCardImage?.())||AVATAR;}
 
 /* ---------- SCORE CARD ---------- */
 /* ---------- MILESTONES 我的目标 ---------- */
@@ -17303,7 +17303,7 @@ SCREENS.card=function(){clear();checkGodMaintained();const lv=isGodLevel()?GOD_L
  d.innerHTML=`
   <div class="bar"><button class="back" id="bk">‹</button><div class="htitle">我的成绩卡</div></div>
   <div class="sc-card" id="cardbox">
-    <div class="sc-head"><div class="ava"></div><div><div class="nm">${esc(S.name)}</div><div class="dt">English Adventure · ${ds}</div></div></div>
+    <div class="sc-head"><div class="ava"><span class="jcSlot jcVocab" data-jcp="@me" aria-hidden="true"></span></div><div><div class="nm">${esc(S.name)}</div><div class="dt">English Adventure · ${ds}</div></div></div>
     <div class="sc-score"><div class="huge n">${points()}</div><div class="t">${lv.name}</div></div>
     ${rows}
     <div class="sc-row"><b>复习中心</b><span class="vr">${due} 个（今天应复习 ${dueT} 个）</span></div>
@@ -17439,7 +17439,7 @@ function confirmReset(){const m=document.getElementById("modal");const gl=gradeB
    m.classList.remove("show");sfx.levelup();go("home");
  };
 }
-function drawCard(lv,due,ds){const W=750,H=Math.max(1000,(cardRows().length+1)*66+450),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+async function drawCard(lv,due,ds){const W=750,H=Math.max(1000,(cardRows().length+1)*66+450),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const light=x.createLinearGradient(0,0,0,H);light.addColorStop(0,"#ffecbd");light.addColorStop(.38,"#fffdf1");light.addColorStop(1,"#fff0c5");x.fillStyle=light;x.fillRect(0,0,W,H);
  const img=new Image();img.onload=()=>{
   // avatar circle
@@ -17461,7 +17461,7 @@ function drawCard(lv,due,ds){const W=750,H=Math.max(1000,(cardRows().length+1)*6
   x.textAlign="left";x.fillStyle="#886039";x.font="400 18px -apple-system,sans-serif";
   x.fillText("把成绩卡截图发给老师就可以啦",52,H-70);
   const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=`${S.name}_英语成绩卡.png`;a.click();
- };img.src=AVATAR;}
+ };img.src=(await window.jcOwnCardImage?.())||AVATAR;}
 
 /* ---------- FX ---------- */
 function showCombo(n){const e=document.getElementById("combo");e.textContent=`连击 ×${n}　+${PT.comboStep}`;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1000);}
@@ -17882,7 +17882,7 @@ function renderRankedList(list, myName, gradeShown){
   const meTag=isMe?`<span class="lb-bar-tag">我</span>`:"";
   return `<div class="lb-bar-row ${i===0?'first':''}">
    <div class="lb-bar-meta">
-    <div class="lb-bar-rank"><i aria-hidden="true" class="j-animal" data-i="${i}"></i><b>${i+1}</b></div>
+    <div class="lb-bar-rank"><i aria-hidden="true" class="j-animal jcSlot" data-jcp="${encodeURIComponent(r.name)}" data-i="${i}"></i><b>${i+1}</b></div>
     <div class="lb-bar-name">${esc(r.name)}</div>
     ${gradeStr}${meTag}
     <div class="lb-bar-score">${esc(String(r.score))}<span class="lb-bar-score-u">分</span></div>
@@ -17897,7 +17897,7 @@ function renderRankedList(list, myName, gradeShown){
   const meTag=isMe?`<span class="lb-plain-tag">我</span>`:"";
   return `<div class="lb-plain-row ${isMe?'me':''}">
    <div class="lb-plain-rank">${i+7}</div>
-   <div class="lb-plain-name">${esc(r.name)}${gradeStr}${meTag}</div>
+   <div class="lb-plain-name jcInlineName"><span class="jcSlot" data-jcp="${encodeURIComponent(r.name)}" aria-hidden="true"></span><span class="jcN">${esc(r.name)}${gradeStr}${meTag}</span></div>
    <div class="lb-plain-score">${esc(String(r.score))}<span class="lb-plain-score-u">分</span></div>
   </div>`;
  }).join("");
@@ -18071,7 +18071,7 @@ function jcDress(d){
   if(award)setTimeout(()=>{if(d.isConnected)jcBurst(award,11)},240);
  }
  if(quiz){
-  const stage=d.querySelector('.qhud');if(stage)stage.insertAdjacentHTML('afterbegin','<i class="j-animal" data-i="0"></i>');
+  const stage=d.querySelector('.qhud');if(stage)stage.insertAdjacentHTML('afterbegin','<span class="jcSlot jcSelfHint" data-jcp="@me" aria-hidden="true"></span>');
  }
 }
 new MutationObserver(records=>{
@@ -18159,5 +18159,5 @@ if(!S.name){
 })();}
 if(jcRun){for(const src of ["jc-daily.js"]){const s=document.createElement('script');s.async=false;s.src=src;s.fetchPriority='low';document.body.appendChild(s)}}
 </script>
-</body>
+<link rel="stylesheet" href="camp-entry.css?v=0701"><script defer src="camp-entry.js?v=0701"></script></body>
 </html>
