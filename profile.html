@@ -98,7 +98,7 @@ nav{position:relative;padding:13px 17px 0;color:#fff8de}
 .reportName~.info+.btn{margin-top:22px}
 .reportName~.paper:not(.ledgerpaper){padding-block:14px}
 .ledgerpaper .ledger{padding-block:11px}
-</style></head>
+</style><style>.member .arenaInvite{background:linear-gradient(#15bfa3,#018172);color:#fff9d7;box-shadow:0 2px 0 #095a50;white-space:nowrap}.member .pill{flex:none}.member .hit{min-width:0}.member .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:380px){.member{gap:5px}.member .pill{padding-inline:9px;font-size:13px}}</style></head>
 <body>
 <div id="page">
 <header><nav><button data-a="back" aria-label="返回首页" class="circle" id="back"></button><h1>我的营地</h1><button data-a="mail" aria-label="好友申请" id="inbox" class="circle"></button></nav></header>
@@ -114,7 +114,7 @@ nav{position:relative;padding:13px 17px 0;color:#fff8de}
 <div id="shade" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></section></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input hidden id="file" type="file" accept="image/*"><input hidden id="camera" type="file" accept="image/*" capture="user">
-<meta name="jc-sync" content="05b-20261221"><script src="camp-config.js?v=0512"></script><script src="jc-study.js?v=20261221b"></script><script>
+<meta name="jc-sync" content="05b-20261221"><script src="camp-config.js?v=0512"></script><script src="jc-study.js?v=20261221wx8"></script><script>
 const zone=location.origin==='https://john-class.pages.dev'||(location.origin==='https://johnclass666.github.io'&&(location.pathname==='/john-class'||location.pathname.startsWith('/john-class/')));
 function identity(n){
  const k='jc_camp_key:'+n;
@@ -216,6 +216,7 @@ async function init(){
  const old=getS('jc_growth_seen_'+(DEMO?'sample:':'real:')+me.n),level=lev(me.score);
  if(old!=null&&level>Number(old)&&!location.hash&&!DEMO&&state.can)celebrate(level,true);
  if(!DEMO&&state.can&&(!old||Number(old)<level))putS('jc_growth_seen_real:'+me.n,String(level));
+ if(location.hash==='#social')requestAnimationFrame(()=>$('#social').scrollIntoView({block:'start'}));
  if(location.hash.startsWith('#name=')){const n=decodeURIComponent(location.hash.slice(6));normalizeUrl();let i=members.findIndex(u=>u.n===n);if(i>=0&&members[i]!==me)visit(i)}
  }catch(e){$('#state').hidden=false;$('#state').innerHTML='<h3>营地还没连上</h3><p class="mt">'+esc(e.message)+'</p>'+sx('retry','重新连接','pill mt')}
 }
@@ -257,7 +258,7 @@ function stats(p,click){
 function weekly(p=me,inside=false){
  if(!p.weekParts)return account();
  let end=new Date(Date.parse(state.stamp+'T00:00Z')+6*864e5).toISOString().slice(5,10).replace('-','.');
- const visiting=modal==='report';openSheet('weekly',visiting?esc(p.n)+' · '+'本周积分':'本周积分','<div class="intro"><div class="between"><b>'+state.stamp.slice(5).replace('-','.')+' — '+end+'</b><strong>'+num(p.week)+' 分</strong></div><p>和大神榜一样，以下六项相加。每周日零点重新累计。</p></div>'+courses.slice(0,6).map((n,i)=>'<div class="between pt"><div class="row gap">'+art(courseArt[i],'reward')+'<b>'+n+'</b></div><strong>'+num(p.weekParts[i])+' 分</strong></div>').join('')+'<div class="intro mt"><b>试卷挑战 · '+num(p.weekParts[6])+' 分</b><p>试卷分单独记录，刷新单卷最好成绩可以增加成长值。</p></div>'+(visiting?sx('reportBack','返回学习档案','btn mt'):sx('stats','如何获得成长值？','btn mt')),visiting?'reportBack':'')
+ const visiting=modal==='report';openSheet('weekly',visiting?esc(p.n)+' · '+'本周积分':'本周积分','<div class="intro"><div class="between"><b>'+state.stamp.slice(5).replace('-','.')+' — '+end+'</b><strong>'+num(p.week)+' 分</strong></div><p>六科学习分与擂台奖励一起计入大神榜。每周日零点重新累计。</p></div>'+courses.slice(0,6).map((n,i)=>'<div class="between pt"><div class="row gap">'+art(courseArt[i],'reward')+'<b>'+n+'</b></div><strong>'+num(p.weekParts[i])+' 分</strong></div>').join('')+'<div class="between pt"><b>JohnClass擂台赛</b><strong>'+num(p.arena)+' 分</strong></div><div class="intro mt"><b>试卷挑战 · '+num(p.weekParts[6])+' 分</b><p>试卷分单独记录，刷新单卷最好成绩可以增加成长值。</p></div>'+(visiting?sx('reportBack','返回学习档案','btn mt'):sx('stats','如何获得成长值？','btn mt')),visiting?'reportBack':'')
 }
 function words(p=me,inside=false){
  if(!p.skills)return account();
@@ -288,6 +289,7 @@ function member(p,mode='normal'){
  else if(p.rel==='sent')end=sx('visit','已申请','pill gray',i);
  else if(!state.can&&!isMe)end=sx('visit','名片','pill gray',i);else if(p.rel==='none')end=sx('add','＋ 好友','pill',i);
  else if(isMe)end='<span class="pill gray">我</span>';
+ if(mode==='normal'&&state.can&&!isMe)end=(p.rel==='friend'?'':end)+sx('arena','挑战','pill arenaInvite',i);
  let body=portrait(mode==='swap'?{...p,photo:null}:p,45)+'<span class="grow"><b class="name ell">'+esc(p.n)+(p.medal?' 🏅':'')+'</b><span class="sub">'+badge(l)+'<span class="ell">'+ranks[l]+'</span></span></span>';
  return '<div class="member">'+sx(mode==='swap'?'switch':'visit',body,'hit',i)+end+'</div>'
 }
@@ -375,7 +377,7 @@ function overview(p){
 }
 function ledger(p){
  const rows=courses.map((n,i)=>'<div class="ledger"><span>'+art(courseArt[i])+n+'</span><b>'+(i===6?'—':num(p.weekParts[i]))+'</b><b>'+num(p.parts[i])+'</b><b>+'+num(p.earned[i])+'</b></div>').join('');
- return '<div class="paper ledgerpaper"><div class="ledger heading"><span>学习板块</span><span>本周分</span><span>累计分</span><span>成长值</span></div>'+rows+'</div><p class="mt">前六项计入本周积分。累计分按已同步的有效记录汇总。试卷单独记录，本周 '+num(p.weekParts[6])+' 分。成长值累计保留。</p>'
+ return '<div class="paper ledgerpaper"><div class="ledger heading"><span>学习板块</span><span>本周分</span><span>累计分</span><span>成长值</span></div>'+rows+'</div><p class="mt">本周积分另含擂台奖励 '+num(p.arena)+' 分。累计分按已同步的有效记录汇总。试卷单独记录，本周 '+num(p.weekParts[6])+' 分。成长值累计保留。</p>'
 }
 function report(i,part=0){
  const p=members[i]===me?me:openDetail;
@@ -430,6 +432,12 @@ function home(){if(!DEMO){location.href='index.html';return}
 function act(e){
  let b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;let a=b.dataset.a,i=Number(b.dataset.i);
  switch(a){
+ case 'arena':{
+   const person=members[i];if(!state.can||!person||person===me)return;
+   try{sessionStorage.setItem('jca.target:'+me.n,JSON.stringify({n:person.n,at:Date.now()}));location.href='arena.html'}
+   catch{location.href='arena.html#friends'}
+   break;
+ }
  case 'other':if(!DEMO)window.JCStudy.switchUser();break;
  case 'home':case 'back':home();break;case 'retry':init();break;case 'refresh':refresh(true);break;
  case 'close':closeSheet();break;case 'mail':state.can?mail():account();break;case 'levels':state.can?levels():account();break;case 'account':account();break;case 'stats':detail();break;case 'weekly':weekly(modal==='report'?(openDetail||me):me);break;case 'skills':modal==='report'?report(viewing,2):skills();break;case 'words':words(modal==='report'?(openDetail||me):me);break;
