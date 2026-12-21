@@ -19,7 +19,7 @@ function face(n){
 }
 function portrait(p,size=50,level=lev(p.score)){
  let k=Math.floor(level/2),[a,b,c]=paints[k];let s=typeof size==='number'?size+'px':size;
- return '<span class="jcava tier'+k+'" style="--sz:'+s+';--ac:'+a+';--bc:'+b+';--light:'+c+'"><i style="'+face(p.photo||p.av||0)+'"></i>'+(k>1?'<em></em>':'')+(k>4?'<svg class="crown" viewBox="0 0 46 26"><path d="M6 22 2 4l12 8L23 1l9 11 12-8-5 18z" fill="#ffd442" stroke="#d37b13" stroke-width="2" stroke-linejoin="round"/><path d="M8 21h30" stroke="#fff3a6" stroke-width="3"/><path d="m22 10 4 5-4 4-4-4z" fill="#f65c32"/></svg>':'')+(level%2?'<b class="tinyStar">★</b>':'')+'</span>';
+ return '<span class="jcava tier'+k+'" style="--sz:'+s+';--ac:'+a+';--bc:'+b+';--light:'+c+'"><i style="'+face(p.photo||p.av||0)+'"></i>'+(k>1?'<em></em>':'')+(k>4?'<svg class="jcHeadCrown" viewBox="0 0 46 26"><path d="M6 22 2 4l12 8L23 1l9 11 12-8-5 18z" fill="#ffd442" stroke="#d37b13" stroke-width="2" stroke-linejoin="round"/><path d="M8 21h30" stroke="#fff3a6" stroke-width="3"/><path d="m22 10 4 5-4 4-4-4z" fill="#f65c32"/></svg>':'')+(level%2?'<span class="tinyStar">★</span>':'')+'</span>';
 }
 function week(now=Date.now()){
  let d=new Date(+now+8*36e5);d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d.toISOString().slice(0,10)
@@ -29,76 +29,140 @@ function getS(k){try{return localStorage.getItem(k)}catch{return null}}
 function putS(k,v){try{localStorage.setItem(k,v);return localStorage.getItem(k)===v}catch{return false}}
 
 const zone=location.origin==='https://john-class.pages.dev'||(location.origin==='https://johnclass666.github.io'&&(location.pathname==='/john-class'||location.pathname.startsWith('/john-class/')));
-function identity(n){
- const k='jc_camp_key:'+n;
- let val=getS(k);
- if(!val||!/^[a-f0-9]{64}$/.test(val)){
-   val=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
-   if(!putS(k,val))throw Error('请允许微信保存网站数据后重试。')
- }
- return val;
+// Only request the same roster as My Camp on an already active account.
+// The server supplies photo data only for the owner and confirmed friends.
+if(!zone||!window.JCStudy?.verified)return;
+const n=getS('jc_username'),deviceName='jc_camp_key:'+n,device=getS(deviceName);
+const updateKey='jc7:portrait_changed:'+n;
+function active(){
+ return !!n&&n!=='同学'&&/^[0-9a-f]{64}$/.test(device||'')&&getS('jc04:active')===n&&getS('jc_username')===n&&getS(deviceName)===device
 }
-async function rpc(n,act,t='',v={}){
- if(!zone)throw Error('请使用 John Class 正式入口。');
- if(!n||n==='同学')throw Error('请先在首页输入昵称。');
- const cfg=window.JCCampConfig;if(!cfg||!cfg.key||!cfg.url)throw Error('营地尚未接入，请稍后再试。');
- let abort=new AbortController(),to=setTimeout(()=>abort.abort(),12500);
- const headers={'Content-Type':'application/json',apikey:cfg.key};if(cfg.key.startsWith('eyJ'))headers.Authorization='Bearer '+cfg.key;
- try{
- let r=await fetch(cfg.url+'/rest/v1/rpc/jc_camp_v1',{method:'POST',headers,signal:abort.signal,cache:'no-store',body:JSON.stringify({p_actor:n,p_key:identity(n),p_target:t,p_action:act,p_value:v||{}})});
- let json=await r.json();
- if(!r.ok){
-  let msg=({bad_avatar:'这张头像不符合要求',device_readonly:'请使用已绑定的设备修改',weekly_limit:'本周两次机会已用完',unknown_nickname:'暂未找到此昵称。请先在首页进入学习。',invalid_name:'请换一个有效昵称',request_changed:'申请已变化，请刷新查看'})[json.message];
-  throw Error(msg||'营地服务暂不可用，请稍后重试。')
- }
- return json;
- }catch(e){if(e.name==='AbortError'||e instanceof TypeError||e instanceof SyntaxError)throw Error('网络不稳定，请刷新后确认结果。');throw e}
- finally{clearTimeout(to)}
-}
-
-if(!zone)return;
+if(!active())return;
 for(const id of [17,47,96,97,103,117,120])document.documentElement.style.setProperty('--pic'+id,'url('+pics[id]+')');
-const n=getS('jc_username')||getS('jc_student_name');
-const goCamp=(target='')=>{location.href='profile.html'+(target?'#name='+encodeURIComponent(target):'')};
-const cover=document.getElementById('opening'),tag=document.querySelector('#nameTag');
-let link;
-function show(p){
- if(p.level)p={...p,score:goals[p.level-1]};
- if(!link)return;
- link.innerHTML=portrait(p,32)+'<span class="nm">'+esc(n)+'</span>'+(p.score==null?'':'<b>Lv.'+(lev(p.score)+1)+'</b>');
- link.title='我的营地'+(p.score==null?'':' · Lv.'+(lev(p.score)+1));
+const cover=document.getElementById('opening'),tag=document.getElementById('nameTag');
+let entry=null;
+if(cover||tag){
+ entry=document.createElement('a');entry.href='profile.html';entry.className='jcEntry';entry.setAttribute('aria-label','我的营地，打开个人中心');
+ entry.innerHTML='<span class="jcSlot jcOwn" data-jcp="@me" aria-hidden="true"></span><span class="nm">'+esc(n)+'</span><b hidden></b>';
+ if(cover)cover.appendChild(entry);
+ else{entry.classList.add('mapEntry');tag.replaceWith(entry)}
 }
-if(n&&n!=='同学'&&(cover||tag)){
- link=document.createElement('a');link.href='profile.html';link.className='jcEntry';link.setAttribute('aria-label','我的营地，打开个人中心');
- if(cover)cover.append(link);
- else{tag.replaceWith(link);link.classList.add('mapEntry')}
- const reload=()=>{
-   let p;try{p=JSON.parse(getS('jc_growth_card:'+n))}catch{}
-   show(p&&p.n===n?p:{n,av:0});
-   rpc(n,'cards','',{names:[n]}).then(list=>{if(list[0]){putS('jc_growth_card:'+n,JSON.stringify(list[0]));show(list[0])}}).catch(()=>{});
- };
- reload();window.addEventListener('pageshow',e=>{if(e.persisted)reload()})
+let portraits=new Map(),epoch=0,generation=0,stamp=0,loading=null;
+const marks=new WeakMap(),sel='[data-jcp]';
+function keyOf(el){
+ const raw=el.getAttribute('data-jcp');
+ if(raw==='@me')return n;
+ try{return decodeURIComponent(raw||'')}catch{return ''}
 }
-if(location.pathname.endsWith('weekly_stars.html')&&n){
- let prev='',map=new Map();
- const paint=()=>{
-   let items=Array.from(document.querySelectorAll('.bar-row .bar-name')).map(el=>[el,el.firstChild?.textContent?.trim()]).filter(a=>a[1]);
-   const ids=items.map(pair=>pair[1]);
-   for(let [el,name] of items){
-     if(!el.classList.contains('jcLink')){
-       el.classList.add('jcLink');el.setAttribute('role','link');el.tabIndex=0;el.setAttribute('aria-label','查看'+name+'的营地');
-       el.onclick=()=>goCamp(name);el.onkeydown=e=>{if(e.key==='Enter')goCamp(name)};
-     }
-     const mount=el.closest('.bar-meta')?.querySelector('.j-animal'),data=map.get(name);
-     if(mount&&data&&!mount.querySelector('.jcava')){
-       mount.onclick=()=>goCamp(name);mount.style.setProperty('--jc-rank-size',Math.max(30,mount.clientWidth||42)+'px');mount.classList.add('jcRankAva');mount.innerHTML=portrait(data,'var(--jc-rank-size, 42px)',data.level?data.level-1:lev(data.score))
-     }
-   }
-   const key=JSON.stringify(ids);if(ids.length&&prev!==key){
-     prev=key;rpc(n,'cards','',{names:ids.slice(0,6)}).then(rows=>{for(let p of rows)map.set(p.n,p);paint()}).catch(()=>{})
-   }
- };
- const dest=document.querySelector('#boardBody');if(dest){new MutationObserver(paint).observe(dest,{childList:true});paint()}
+function reset(){
+ epoch++;generation++;stamp=0;portraits.clear();
+ if(loading?.abort)loading.abort.abort();
+ loading=null;
+ for(const el of document.querySelectorAll(sel)){el.textContent='';el.classList.remove('jcReady')}
+ if(entry){const b=entry.querySelector('b');b.hidden=true;b.textContent='';entry.title='我的营地'}
 }
-
+function connect(el,who){
+ const name=el.closest('.bar-meta')?.querySelector('.bar-name');
+ if(!name)return;
+ const go=()=>{location.href='profile.html#name='+encodeURIComponent(who)};
+ name.classList.add('jcLink');name.tabIndex=0;name.setAttribute('role','link');
+ name.setAttribute('aria-label','查看'+who+'的营地');
+ name.onclick=go;name.onkeydown=e=>{if(e.key==='Enter')go()};el.onclick=go
+}
+function render(){
+ if(document.hidden||!active())return;
+ if(entry){
+  const p=portraits.get(n),b=entry.querySelector('b');
+  b.hidden=!p;b.textContent=p?'Lv.'+p.level:'';
+  entry.title='我的营地'+(p?' · Lv.'+p.level:'');
+ }
+ for(const el of document.querySelectorAll(sel)){
+   const name=keyOf(el),last=marks.get(el);
+   if(last&&last.gen===generation&&last.name===name)continue;
+   const card=portraits.get(name);
+   if(el.classList.contains('jcPodium')&&name)connect(el,name);
+   marks.set(el,{gen:generation,name});
+   if(card){
+     el.innerHTML=portrait(card,'100%',card.level-1);
+     el.classList.add('jcReady');
+   }else{el.textContent='';el.classList.remove('jcReady')}
+ }
+}
+function minimalCards(s){
+ if(!s||s.can!==true||s.self!==n||!Array.isArray(s.users))throw Error('account');
+ const m=new Map();
+ for(const p of s.users){
+   if(!p||typeof p.n!=='string')continue;
+   const card={av:Number.isInteger(p.av)&&p.av>=0&&p.av<12?p.av:0,level:Number.isInteger(p.level)&&p.level>=1&&p.level<=16?p.level:1};
+   if(((p.n===n&&p.rel==='me')||(p.n!==n&&p.rel==='friend'))&&typeof p.photo==='string'&&p.photo.length<=69000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(p.photo))card.photo=p.photo;
+   m.set(p.n,card)
+ }
+ if(!m.has(n))throw Error('missing');
+ return m
+}
+function readPortraits(){
+ if(loading)return loading.promise;
+ const cfg=window.JCCampConfig;
+ if(!cfg?.url||!cfg?.key||!active()||document.hidden)return Promise.resolve();
+ const seq=epoch,abort=typeof AbortController==='function'?new AbortController():null;
+ const timer=setTimeout(()=>abort?.abort(),16000);
+ const headers={'Content-Type':'application/json',apikey:cfg.key};
+ if(cfg.key.startsWith('eyJ'))headers.Authorization='Bearer '+cfg.key;
+ const ticket={abort};loading=ticket;
+ ticket.promise=(async()=>{
+  try{
+   const r=await fetch(cfg.url+'/rest/v1/rpc/jc_camp_v1',{method:'POST',headers,signal:abort?.signal,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',body:JSON.stringify({p_actor:n,p_key:device,p_action:'list',p_target:'',p_value:{}})});
+   if(!r.ok)throw Error('unavailable');
+   const cards=minimalCards(await r.json());
+   if(seq!==epoch||!active()||document.hidden)return;
+   portraits=cards;stamp=Date.now();generation++;render()
+  }catch{
+   if(seq===epoch){portraits.clear();generation++;stamp=0;render()}
+  }finally{clearTimeout(timer);if(loading===ticket)loading=null}
+ })();
+ return ticket.promise
+}
+function paint(){
+ if(!active()||document.hidden||!document.querySelector(sel))return;
+ if(!stamp||Date.now()-stamp>30000){if(stamp)reset();readPortraits()}
+ render();
+}
+function refresh(){reset();paint()}
+new MutationObserver(ms=>{
+ for(const rec of ms){
+  if(rec.type==='attributes'){paint();return}
+  for(const el of rec.addedNodes)if(el.nodeType===1&&(el.matches(sel)||el.querySelector(sel))){paint();return}
+ }
+}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-jcp']});
+window.addEventListener('pagehide',reset);
+window.addEventListener('pageshow',e=>{if(e.persisted)paint()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();else paint()});
+window.addEventListener('storage',e=>{if(!e.key||[updateKey,'jc04:active','jc_username',deviceName].includes(e.key))refresh()});
+window.addEventListener('online',refresh);
+// A card is a deliberate export. A personal photo is only exported if the owner says yes.
+function presetSrc(index){
+ const art=({6:[103,100,50,50],7:[120,100,50,50],8:[117,272,10,47],9:[47,305,87,24],10:[96,264,90,30],11:[97,285,86,40]})[index];
+ return new Promise(resolve=>{
+  const img=new Image();img.onerror=()=>resolve('');
+  img.onload=()=>{
+   try{
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=240;
+    const c=canvas.getContext('2d');c.fillStyle='#ffe4ae';c.fillRect(0,0,240,240);
+    if(!art){const w=img.width/3,h=img.height/2;c.drawImage(img,index%3*w,Math.floor(index/3)*h,w,h,0,0,240,240)}
+    else{const w=240*art[1]/100,h=w*img.height/img.width;c.drawImage(img,(240-w)*art[2]/100,(240-h)*art[3]/100,w,h)}
+    resolve(canvas.toDataURL('image/png'))
+   }catch{resolve('')}
+  };
+  img.src=pics[art?art[0]:17]
+ })
+}
+if(/\/vocab(?:\.html)?$/.test(location.pathname))window.jcOwnCardImage=async function(){
+ if(!active()||document.hidden)return '';
+ if(!stamp||Date.now()-stamp>30000)await readPortraits();
+ if(!active()||document.hidden)return '';
+ const p=portraits.get(n);if(!p)return '';
+ if(p.photo&&confirm('保存的图片要带上你的照片吗？选“取消”会改用动物头像。'))return p.photo;
+ return presetSrc(p.av)
+};
+paint();
 })();
