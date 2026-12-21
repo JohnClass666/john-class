@@ -114,7 +114,7 @@ nav{position:relative;padding:13px 17px 0;color:#fff8de}
 <div id="shade" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></section></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input hidden id="file" type="file" accept="image/*"><input hidden id="camera" type="file" accept="image/*" capture="user">
-<meta name="jc-sync" content="05-20261220"><script src="camp-config.js?v=0512"></script><script src="jc-study.js?v=0512"></script><script>
+<meta name="jc-sync" content="05b-20261221"><script src="camp-config.js?v=0512"></script><script src="jc-study.js?v=20261221b"></script><script>
 const zone=location.origin==='https://john-class.pages.dev'||(location.origin==='https://johnclass666.github.io'&&(location.pathname==='/john-class'||location.pathname.startsWith('/john-class/')));
 function identity(n){
  const k='jc_camp_key:'+n;
@@ -288,7 +288,7 @@ function member(p,mode='normal'){
  else if(p.rel==='sent')end=sx('visit','已申请','pill gray',i);
  else if(!state.can&&!isMe)end=sx('visit','名片','pill gray',i);else if(p.rel==='none')end=sx('add','＋ 好友','pill',i);
  else if(isMe)end='<span class="pill gray">我</span>';
- let body=portrait((tab===1&&mode!=='swap')||mode==='swap'?{...p,photo:null}:p,45)+'<span class="grow"><b class="name ell">'+esc(p.n)+(p.medal?' 🏅':'')+'</b><span class="sub">'+badge(l)+'<span class="ell">'+ranks[l]+'</span></span></span>';
+ let body=portrait(mode==='swap'?{...p,photo:null}:p,45)+'<span class="grow"><b class="name ell">'+esc(p.n)+(p.medal?' 🏅':'')+'</b><span class="sub">'+badge(l)+'<span class="ell">'+ranks[l]+'</span></span></span>';
  return '<div class="member">'+sx(mode==='swap'?'switch':'visit',body,'hit',i)+end+'</div>'
 }
 function showList(){
@@ -308,7 +308,7 @@ function openSheet(key,title,html,prev=''){
 }
 function closeSheet(){forgetDetail();modal='';$('#shade').hidden=true;$('#sheet').innerHTML='';document.body.classList.remove('lock');photoData=null;if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true})}
 function account(){
- openSheet('account','我的账号','<div class="middle gap">'+portrait(me,62)+'<h2 class="wrap">'+esc(me.n)+'</h2>'+icon('lock')+'</div><div class="intro mt"><b>昵称已固定</b><p>昵称与学习记录关联，不能修改。你可以换头像，升级后头像框自动变化。</p></div><div class="intro mt"><b>谁能看到我？</b><p>大家庭展示昵称、动物头像、等级和勋章。互相同意成为好友后，可以看到照片头像和完整学习统计。错题、试卷和作文不会出现在个人主页。</p></div>'+
+ openSheet('account','我的账号','<div class="middle gap">'+portrait(me,62)+'<h2 class="wrap">'+esc(me.n)+'</h2>'+icon('lock')+'</div><div class="intro mt"><b>昵称已固定</b><p>昵称与学习记录关联，不能修改。你可以换头像，升级后头像框自动变化。</p></div><div class="intro mt"><b>谁能看到我？</b><p>全站共用同一头像。本人和已确认的好友可以看到照片头像和完整学习统计。其他同学能看到昵称、动物头像、等级和勋章。错题、试卷和作文不会出现在个人主页。</p></div>'+
  (DEMO?'<p class="mt">当前是独立预览，使用虚拟学员。更换头像及好友关系只保存在本浏览器。</p>'+sx('demo','切换体验学员','btn mt'):(!state.can?'<p class="mt">此设备可以查看公开名片。头像与好友操作由首次绑定营地的设备管理。更换设备请联系老师重置营地绑定，原有学习不受影响。</p>':'')+sx('home','返回首页','btn mt')+sx('other','切换学员','pill gray mt')))
 }
 function celebrate(j,won=false){
@@ -393,7 +393,7 @@ function choose(preset){
  if(!state.can)return account();
  chosen=preset||{av:me.av,photo:me.photo||null};
  let left=2-state.used;
- openSheet('choose','更换头像','<div class="intro between gap"><div id="testPortrait">'+portrait({...me,...chosen},60)+'</div><div class="grow"><b>本周还可更换 '+left+' 次</b><p>每周日零点重置，下次为'+resetText(state.stamp)+'。试戴不扣次数。</p></div></div><div class="grid mt">'+animal.map((name,i)=>sx('pick',portrait({av:i},'clamp(48px,14.5vw,65px)')+'<small>'+name+'</small>','choice '+(chosen.av===i&&!chosen.photo?'sel':''),i)).join('')+'</div><div class="btnbar">'+sx('file',icon('pic')+'选照片','btn soft')+sx('camera',icon('camera')+'拍照','btn soft')+'</div><p class="mt center">'+(DEMO?'此预览只在本机处理照片。':'照片仅本人和已同意的好友可见。')+'大家庭展示动物头像。</p><button class="btn mt" id="saveAvatar" data-a="saveAvatar">确认换头像</button>');
+ openSheet('choose','更换头像','<div class="intro between gap"><div id="testPortrait">'+portrait({...me,...chosen},60)+'</div><div class="grow"><b>本周还可更换 '+left+' 次</b><p>每周日零点重置，下次为'+resetText(state.stamp)+'。试戴不扣次数。</p></div></div><div class="grid mt">'+animal.map((name,i)=>sx('pick',portrait({av:i},'clamp(48px,14.5vw,65px)')+'<small>'+name+'</small>','choice '+(chosen.av===i&&!chosen.photo?'sel':''),i)).join('')+'</div><div class="btnbar">'+sx('file',icon('pic')+'选照片','btn soft')+sx('camera',icon('camera')+'拍照','btn soft')+'</div><p class="mt center">'+(DEMO?'此预览只在本机处理照片。':'保存后全站同步。照片仅自己和已确认的好友可见，其他同学看到你的动物头像。')+'</p><button class="btn mt" id="saveAvatar" data-a="saveAvatar">确认换头像</button>');
  refreshOptions()
 }
 function refreshOptions(){
@@ -418,6 +418,7 @@ async function change(action,i,value){
  if(busy)return;if(!state.can&&!DEMO)return account();busy=true;version++;
  const t=members[i]?.n,mode=modal;
  try{putData(await request(action,t,value));closeSheet();
+ if(!DEMO&&['avatar','accept','remove'].includes(action))putS('jc7:portrait_changed:'+selfName,String(Date.now()));
  if(action==='switch'||action==='reset'){max=20;tab=0;$('#search').value='';window.scrollTo(0,0)}
  draw();if(mode==='mail')mail();
  notify(({accept:'已成为好友',remove:'已更新好友列表',add:'好友申请已发送',avatar:'头像已更新，本周还可更换 '+(2-state.used)+' 次',switch:'正在体验 '+state.self,reset:'已恢复体验数据'})[action]||'已更新')
@@ -463,6 +464,7 @@ async function refresh(force){
 window.addEventListener('pagehide',closePrivate);window.addEventListener('pageshow',ev=>{if(ev.persisted)refresh(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)closePrivate();else refresh(true)});
 window.addEventListener('focus',()=>refresh(false));
+window.addEventListener('storage',e=>{if(e.key==='jc7:portrait_changed:'+selfName&&!document.hidden)refresh(true)});
 if(DEMO||(zone&&window.JCStudy?.allowed)){init()}else{
  $('#state').innerHTML='<h2>John Class · 我的营地</h2><p class="mt">请从正式入口打开。</p><a class="btn mt" href="https://johnclass666.github.io/john-class/">进入官网</a><a class="btn soft mt" href="https://john-class.pages.dev/">备用入口</a>';$('#inbox').hidden=true
 }
