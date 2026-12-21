@@ -4,16 +4,44 @@
 .jcava em:after{left:auto;right:-1.5%;transform:scaleX(-1) rotate(-57deg)}
 .jcava.tier6,.jcava.tier7{outline:2px dashed var(--light);outline-offset:1px}
 .jcava.tier7{box-shadow:0 0 0 2px #098e83,0 0 0 3px #e4981b,0 0 14px #ffb21b98}
-.jcava .crown{position:absolute;top:-17%;width:48%;left:26%;filter:drop-shadow(0 1px 1px #82370466)}
+.jcava .jcHeadCrown{position:absolute;top:-17%;width:48%;left:26%;filter:drop-shadow(0 1px 1px #82370466)}
 .jcava .tinyStar{position:absolute;bottom:-5%;color:#ffcf37;font:1000 calc(var(--sz)*.29)/1 Arial,sans-serif;-webkit-text-stroke:1px #c96710;text-shadow:0 1px 0 #82310a;transform:rotate(4deg)}
 
-#scoreChip{display:none!important}
+#opening #scoreChip{display:none!important}
 .jcEntry{position:absolute;top:max(2%,calc(env(safe-area-inset-top,0px) + 4px));left:3.5%;max-width:53%;min-height:40px;z-index:2;display:flex;align-items:center;gap:6px;font-size:clamp(12px,3.5vw,16px);color:#653515;padding:3px 10px 3px 3px;background:linear-gradient(#fffef1,#ffe6af);border-radius:25px;border:1px solid #fffbe3;box-shadow:0 2px #e3ab56,0 4px 0 #a75e21,0 6px 10px #73440c33;text-decoration:none;font-weight:830;pointer-events:auto}
 .jcEntry .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jcEntry b{font:900 11px/18px system-ui;background:#0a8877;color:#fffae9;padding:0 6px;border-radius:10px;flex:none}
 .chatting .jcEntry,.going .jcEntry{visibility:hidden}
 #dock .mapEntry{position:relative;left:auto;top:auto;max-width:47%;font-size:13px;text-decoration:none;gap:5px}
 #dock .mapEntry .jcava{width:28px;height:28px}
-.jcLink{cursor:pointer}.jcRankAva{background:none!important;overflow:visible!important;display:block!important}.bar-meta .jcRankAva .jcava{display:flex;aspect-ratio:1}.bar-meta .jcava .tinyStar{display:none}
+.jcLink{cursor:pointer}.bar-row .bar-fill{max-width:100%}.bar-row.rostrum .bar-fill{max-width:90%}
 
-.bar-row .bar-fill{max-width:100%}.bar-row.rostrum .bar-fill{max-width:90%}
+/* Shared portrait slots. The numerical rank stays outside the avatar. */
+.jcEntry [hidden]{display:none!important}
+.jcSlot[data-jcp]{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;width:31px;height:31px;vertical-align:middle;border-radius:50%;line-height:1;font-style:normal;overflow:visible}
+.jcSlot.jcOwn{height:32px;width:32px}
+#dock .jcSlot.jcOwn{height:28px;width:28px}
+.jcSlot[data-jcp]:not(.jcReady){background:#ffebbe!important;box-shadow:inset 0 0 0 1px #c2834344!important}
+.jcSlot[data-jcp]:not(.jcReady):before{content:"";position:absolute;inset:19%;border-radius:48%;background:radial-gradient(circle at 50% 26%,#ac7a47 21%,transparent 24%),radial-gradient(ellipse 50% 44% at 50% 100%,#ac7a47 97%,transparent 100%)}
+.jcSlot.jcReady{background:none!important;box-shadow:none!important;border:none!important}
+.jcSlot>.jcava{display:flex;width:100%;height:100%;line-height:1;box-sizing:border-box}
+.jcSlot>.jcava>i{min-width:0;min-height:0;background-repeat:no-repeat;background-size:cover;background-position:center}
+.jcSlot>.jcava .jcHeadCrown{pointer-events:none;position:absolute;width:46%;height:auto}
+.jcSlot .tinyStar{pointer-events:none;line-height:1;font-size:9px!important}
+#boardBody .bar-rank .jcSlot,#app .lb-bar-rank .jcSlot,#app .speed-lb-rank .jcSlot{width:100%;height:100%;display:flex;overflow:visible}
+#app .lb-bar-rank .jcSlot{height:40px}
+#app .lb-bar-rank .jcSlot i,#app .speed-lb-rank .jcSlot i{height:100%;width:100%}
+#boardBody .bar-rank>b,#app .speed-lb-rank>b,#app .lb-bar-rank>b{z-index:3;pointer-events:none}
+#boardBody .bar-rank:after{pointer-events:none}
+.jcSlot.jcInline{margin-inline-end:7px;vertical-align:middle}
+.jcSlot.jcSmall{height:24px;width:24px;margin-inline-end:5px}
+.jcSlot.jcMini{height:20px;width:20px;margin-inline-end:4px}
+.jcSlot.jcVocab,.msg-row.student .msg-avatar .jcSlot{width:100%;height:100%}
+.msg-row.student .msg-avatar:has(.jcSlot){padding:0;background:transparent;border:none}
+#app .ava:has(.jcSlot){background-image:none;overflow:visible}
+#app .qhud .jcSlot{width:39px;height:39px}
+.jcSlot.jcSelfHint{flex:none;width:31px;height:31px}
+.jcInlineName{display:flex!important;align-items:center;min-width:0;gap:7px;flex:1;line-height:1.3}
+.jcInlineName .jcN{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-plain-name:has(.jcSlot),.msg-item-name,.reply-item-name{min-width:0;overflow-wrap:anywhere}
+@media(max-width:375px){.jcInlineName .jcSlot{width:26px;height:26px}.jcInlineName{gap:5px}}
