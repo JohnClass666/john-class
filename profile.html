@@ -98,12 +98,26 @@ nav{position:relative;padding:13px 17px 0;color:#fff8de}
 .reportName~.info+.btn{margin-top:22px}
 .reportName~.paper:not(.ledgerpaper){padding-block:14px}
 .ledgerpaper .ledger{padding-block:11px}
-</style><style>.member .arenaInvite{background:linear-gradient(#15bfa3,#018172);color:#fff9d7;box-shadow:0 2px 0 #095a50;white-space:nowrap}.member .pill{flex:none}.member .hit{min-width:0}.member .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:380px){.member{gap:5px}.member .pill{padding-inline:9px;font-size:13px}}</style></head>
+</style><style>.member .arenaInvite{background:linear-gradient(#15bfa3,#018172);color:#fff9d7;box-shadow:0 2px 0 #095a50;white-space:nowrap}.member .pill{flex:none}.member .hit{min-width:0}.member .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:380px){.member{gap:5px}.member .pill{padding-inline:9px;font-size:13px}}</style><style>
+#inbox{display:flex;align-items:center;gap:4px;width:auto;padding:0 10px;font-size:14px;font-weight:800;position:relative}
+#inbox svg{width:18px;height:18px}
+#inbox .dot{font-size:13px;line-height:18px;min-width:22px}
+header nav h1{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#mailFlag:not([hidden]){width:100%;border-radius:16px;display:flex;align-items:center;gap:8px;font-size:15px;background:linear-gradient(#fff9db,#ffdf96);color:#92431b;padding:11px 14px;border:2px solid #fff6d2;box-shadow:0 3px #c98030,0 4px 9px #7c421731;margin:14px auto 4px}
+#mailFlag span{margin-left:auto;display:flex;align-items:center;font:bold 13px system-ui}
+#mailFlag svg{width:20px;height:20px}
+#mailFlag>svg{color:#cc3719}
+.mailBlock{margin:15px 0 8px}
+.mailBlock h3{color:#047164;font-size:16px}
+.mailBlock .member{display:flex;align-items:center;gap:10px;padding:13px 0;min-width:0}
+.mailBlock .member .grow{flex:1;min-width:0}
+.mailBlock small{display:block;font-size:12px;margin-top:2px;color:#85552b;line-height:1.4}
+</style></head>
 <body>
 <div id="page">
-<header><nav><button data-a="back" aria-label="返回首页" class="circle" id="back"></button><h1>我的营地</h1><button data-a="mail" aria-label="好友申请" id="inbox" class="circle"></button></nav></header>
+<header><nav><button data-a="back" aria-label="返回首页" class="circle" id="back"></button><h1>我的营地</h1><button data-a="mail" aria-label="消息提醒" id="inbox" class="circle"></button></nav></header>
 <main id="main" hidden><section id="hero" class="panel"></section>
-<div id="demoLine"></div>
+<button id="mailFlag" data-a="mail" hidden aria-live="polite"></button><div id="demoLine"></div>
 <section id="social" class="panel">
 <div id="tabs"></div>
 <div class="search"><i id="mag"></i><input id="search" enterkeyhint="search" type="search" autocomplete="off" placeholder="输入昵称，搜索好友或同学" aria-label="搜索好友和所有成员"><button data-a="clear" aria-label="清除搜索" hidden id="clear">×</button></div>
@@ -213,6 +227,7 @@ async function init(){
  $('#back').innerHTML=icon('back');$('#inbox').innerHTML=icon('bell');$('#mag').innerHTML=icon('search');
  try{
  putData(await request());$('#state').hidden=true;$('#main').hidden=false;draw();
+ if(location.hash==='#mail'&&state.can){normalizeUrl();mail()}
  const old=getS('jc_growth_seen_'+(DEMO?'sample:':'real:')+me.n),level=lev(me.score);
  if(old!=null&&level>Number(old)&&!location.hash&&!DEMO&&state.can)celebrate(level,true);
  if(!DEMO&&state.can&&(!old||Number(old)<level))putS('jc_growth_seen_real:'+me.n,String(level));
@@ -222,13 +237,14 @@ async function init(){
 }
 function draw(){
  if(!state.can){
+  alerts=[];alertSeq++;paintMail();
   $('#inbox').innerHTML=icon('bell');
   $('#hero').innerHTML='<div class="middle gap">'+portrait(me,64)+'<b>'+esc(me.n)+'</b>'+badge(lev(me.score))+'</div><div class="intro mt"><b>此设备仅可看公开名片</b><p>请用原设备打开营地，或联系老师重新绑定后查看学习档案。</p></div>'+sx('account','我的账号','btn mt');
   $('#demoLine').innerHTML='';tab=1;showList();return
  }
 
  const i=lev(me.score),next=goals[i+1],gap=next-me.score,pct=next?100*(me.score-goals[i])/(next-goals[i]):100;
- $('#inbox').innerHTML=icon('bell')+(count('in')?'<span class="dot">'+count('in')+'</span>':'');
+ paintMail();checkAlerts();
  $('#hero').innerHTML='<div class="identity"><button id="portrait" data-a="choose" aria-label="更换头像">'+portrait(me,'clamp(78px,23vw,96px)')+'<span class="camera">'+icon('camera')+'</span></button>'+
  '<button data-a="account" class="person" aria-label="昵称已锁定，查看账号信息"><b class="ell">'+esc(me.n)+'</b>'+icon('lock')+'</button>'+
  sx('levels',badge(i)+ranks[i]+icon('right'),'tierName tap')+sx('levels',art(108+(i>>1))+'<span>等级图鉴</span>','isle')+'</div>'+
@@ -302,7 +318,7 @@ function showList(){
  let pre=q?'<div class="listTitle">全部成员中找到 '+f.length+' 人</div>':tab?'<div class="familyBanner"><div><h3>John 大家庭</h3><small>'+members.length+' 位草原伙伴</small></div></div>':'';
  $('#list').innerHTML=pre+(f.length?f.slice(0,max).map(p=>member(p)).join('')+(max<f.length?sx('more','显示更多 · '+max+' / '+f.length,'btn soft mt')+'<div class="note"></div>':''):'<div class="empty">'+art(108)+'<h3>'+(q?'没有找到这位同学':'认识一下新伙伴')+'</h3><p>'+(q?'检查一下昵称，或试试其中几个字。':'在 John 大家庭里找朋友，互相看看学习进度。')+'</p>'+sx(q?'clear':'all',q?'清除搜索':'看看大家庭','pill')+'</div>');
  const old=$('#social .foot');if(old)old.remove();
- const foo=$('footer');foo.innerHTML='<div class="foot">'+sx('mail','好友申请'+(count('in')?' ('+count('in')+')':''))+sx('levels','等级说明')+sx('account','我的账号')+sx('refresh','刷新')+'</div><div class="mt">© John Class</div>'
+ const foo=$('footer');foo.innerHTML='<div class="foot">'+sx('mail','消息提醒'+(count('in')+validAlerts().length?' ('+(count('in')+validAlerts().length)+')':''))+sx('levels','等级说明')+sx('account','我的账号')+sx('refresh','刷新')+'</div><div class="mt">© John Class</div>'
 }
 function openSheet(key,title,html,prev=''){
  if($('#shade').hidden){focusBefore=document.activeElement;document.body.classList.add('lock');$('#shade').hidden=false;}
@@ -323,9 +339,76 @@ function levels(){
  openSheet('levels','草原成长路线','<div class="intro"><div class="between"><b>'+ranks[i]+' · Lv.'+(i+1)+'</b><strong>成长值 '+num(me.score)+'</strong></div><p>'+(g>0?'距「'+ranks[i+1]+'」还有 '+num(g)+' 点成长值。'+shortGoal:'全部头像框已解锁。你的成长值仍会增长。')+'</p></div>'+(g>0?sx('prize','试戴下一级头像框 '+icon('right'),'btn mt',i+1):'')+(me.earned?sx('stats','查看 7 个板块的成长值 '+icon('right'),'btn soft mt'):'')+'<p class="mt">周榜重置后，等级保留。升级会点亮星星或更换头像框，不占每周两次的换头像机会。</p>'+
  goals.map((t,j)=>'<button data-a="prize" data-i="'+j+'" class="row route '+(i===j?'now':j===i+1?'more':'')+'">'+portrait(me,46,j)+'<div class="grow"><b class="level">Lv.'+(j+1)+'</b> <b class="sm">'+ranks[j]+'</b><div class="sub">'+num(t)+' 成长值 · '+tiers[j>>1]+(j%2?'星框':'框')+'</div></div>'+(j===i?'<span class="mark">当前</span>':j===i+1?'<span class="mark">下一级</span>':j<i?'<span class="teal">'+icon('check')+'</span>':art(108+(j>>1),'reward'))+'</button>').join('')+sx('stats','查看成长值明细','btn mt'));
 }
+async function getAlerts(who,detail=false){
+ if(false)return Camp.api('notify');
+ const cfg=window.JCCampConfig,read=k=>localStorage.getItem(k),key=read('jc_camp_key:'+who);
+ const current=()=>window.JCStudy?.verified&&who&&who!=='同学'&&/^[0-9a-f]{64}$/.test(key||'')&&read('jc_username')===who&&read('jc04:active')===who&&read('jc_camp_key:'+who)===key;
+ if(!current()||!cfg?.key||new URL(cfg.url).protocol!=='https:')throw Error();
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),9500);
+ const headers={'Content-Type':'application/json',apikey:cfg.key};
+ if(cfg.key.startsWith('eyJ'))headers.Authorization='Bearer '+cfg.key;
+ try{
+  const res=await fetch(cfg.url+'/rest/v1/rpc/jc_arena_v1',{method:'POST',headers,credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',body:JSON.stringify({p_actor:who,p_key:key,p_action:'notify',p_value:detail?{detail:'yes'}:{}})});
+  if(!res.ok)throw Error();
+  const obj=await res.json();
+  if(!current()||!Number.isInteger(obj?.challenges)||!Number.isInteger(obj?.requests)||detail&&!Array.isArray(obj.list))throw Error();
+  return obj
+ }finally{clearTimeout(timeout)}
+}
+
+const gradeLabels={g4:'四年级下册',g5u:'五年级上册',g5d:'五年级下册',g7u:'七年级上册',g7:'七年级下册',g8u:'八年级上册',g8:'八年级下册',g9u:'九年级上册',gk:'高中 3500 词',ielts:'雅思 8000 词'};
+let alerts=[],alertError=false,alertPending=true,alertSeq=0,lastAlert=0;
+const validAlerts=()=>alerts.filter(r=>new Date(r.due).getTime()>Date.now());
+function paintMail(){
+ const n=state?.can?count('in')+validAlerts().length:0;
+ const bell=$('#inbox');
+ bell.setAttribute('aria-label',n?'消息提醒，'+n+' 条新消息':'消息提醒');
+ bell.innerHTML=icon('bell')+'<span>消息</span>'+(n?'<span class="dot">'+(n>99?'99+':n)+'</span>':'');
+ const flag=$('#mailFlag');
+ flag.hidden=!n;
+ flag.innerHTML=n?icon('bell')+'<b>你有 '+n+' 条新消息</b><span>查看 '+icon('right')+'</span>':'';
+ const foot=$('footer [data-a="mail"]');
+ if(foot)foot.textContent='消息提醒'+(n?' ('+n+')':'')
+}
+async function checkAlerts(){
+ const seq=++alertSeq;
+ if(!state?.can||me?.n!==selfName){alerts=[];paintMail();return}
+ try{
+  const res=await getAlerts(selfName,true);
+  if(seq!==alertSeq||!state.can||me.n!==selfName)return;
+  alerts=res.list;alertPending=false;alertError=false;lastAlert=Date.now()
+ }catch{
+  if(seq!==alertSeq)return;
+  alertPending=false;alertError=true
+ }
+ paintMail();if(modal==='mail')mailContent()
+}
 function mail(){
- let ins=members.filter(a=>a.rel==='in'),sent=members.filter(a=>a.rel==='sent');
- openSheet('mail','好友申请',(!ins.length&&!sent.length?'<div class="empty">'+art(111)+'<h3>目前没有好友申请</h3></div>':'')+(ins.length?'<h3>收到的申请</h3>'+ins.map(p=>member(p)).join(''):'')+(sent.length?'<h3 class="mt">我发出的</h3>'+sent.map(p=>member(p)).join(''):'')+'<p>点头像查看名片，可接受、忽略或撤回申请。</p>'+sx('all','去 John 大家庭','btn soft mt'))
+ if(!state?.can)return account();
+ openSheet('mail','消息提醒','<div id="mailItems"></div>');
+ mailContent();if(!alertPending&&Date.now()-lastAlert>9000)checkAlerts()
+}
+function mailContent(){
+ const box=$('#mailItems');if(!box)return;
+ const ins=members.filter(a=>a.rel==='in'),sent=members.filter(a=>a.rel==='sent'),games=validAlerts();
+ const block=(title,t)=>'<section class="mailBlock"><h3>'+title+'</h3>'+t+'</section>';
+ const game=r=>{
+  const person=members.find(p=>p.n===r.h),d=new Date(+new Date(r.due)+8*36e5),dt=(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 '+d.toISOString().slice(11,16);
+  const grade=Object.prototype.hasOwnProperty.call(gradeLabels,r.grade)?gradeLabels[r.grade]:['动物','自然','动作'][r.bank]||'单词挑战';
+  return '<div class="member">'+(person?portrait(person,42):'')+'<div class="grow"><b class="name ell">'+esc(r.h)+'</b><small>'+esc(grade)+' · 8 题</small><small>'+dt+' 截止</small></div>'+sx('answerDuel','应战','pill arenaInvite',esc(r.id))+'</div>'
+ };
+ box.innerHTML=(ins.length?block('好友申请 · '+ins.length,ins.map(p=>member(p,'mail')).join('')):'')+
+ (games.length?block('擂台挑战 · '+games.length,games.map(game).join('')):'')+
+ (alertError?'<div class="intro">擂台消息暂时没连上。'+sx('retryMail','重新加载','pill gray')+'</div>':alertPending?'<p>正在查看擂台挑战…</p>':(!games.length&&!ins.length?'<div class="empty">'+art(111)+'<h3>暂时没有新消息</h3></div>':''))+
+ (sent.length?block('我发出的好友申请',sent.map(p=>member(p,'mail')).join('')):'')
+}
+function answerDuel(id){
+ const duel=validAlerts().find(r=>r.id===id);
+ if(!state.can||!duel){checkAlerts();notify('请刷新挑战列表');return}
+ try{
+  sessionStorage.setItem('jca.target:'+selfName,JSON.stringify({n:duel.h,duel:id,at:Date.now()}));
+  location.href='arena.html'
+ }catch{location.href='arena.html#mine'}
 }
 const ribbon='<svg width="24" height="27" viewBox="0 0 48 54" aria-hidden="true"><path fill="#d25b21" d="M10 30 4 53l10-5 6 6 6-20zM38 30l6 23-10-5-6 6-6-20z"/><circle cx="24" cy="22" r="20" fill="#ffcb54" stroke="#eca132" stroke-width="3"/><circle cx="24" cy="22" r="16.4" fill="#e68821" stroke="#f7b136" stroke-width="2"/><path d="m24 8 4.3 8.7 9.7 1.4-7 6.8 1.7 9.6-8.7-4.6-8.7 4.6 1.7-9.6-7-6.8 9.7-1.4Z" fill="#fff2a1"/></svg>';
 let viewing=-1,section=0,openDetail=null,readSeq=0,checkTimer;
@@ -432,6 +515,8 @@ function home(){if(!DEMO){location.href='index.html';return}
 function act(e){
  let b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;let a=b.dataset.a,i=Number(b.dataset.i);
  switch(a){
+ case 'answerDuel':answerDuel(b.dataset.i);break;
+ case 'retryMail':checkAlerts();break;
  case 'arena':{
    const person=members[i];if(!state.can||!person||person===me)return;
    try{sessionStorage.setItem('jca.target:'+me.n,JSON.stringify({n:person.n,at:Date.now()}));location.href='arena.html'}
@@ -466,10 +551,21 @@ $('#file').onchange=$('#camera').onchange=e=>{const f=e.target.files[0];e.target
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal&&!busy)closeSheet()});
 let lastSync=Date.now(),version=0;
 async function refresh(force){
- if(busy||modal||!state||(!force&&Date.now()-lastSync<10000))return;
- const k=++version;lastSync=Date.now();try{const d=await request();if(k===version&&!busy&&!modal){putData(d);draw()}}catch{notify('刷新未完成，请检查网络')}
+ if(busy||(modal&&modal!=='mail')||!state||(!force&&Date.now()-lastSync<10000))return;
+ const k=++version;lastSync=Date.now();try{const d=await request();if(k===version&&!busy&&(!modal||modal==='mail')){putData(d);draw();if(modal==='mail')mailContent()}}catch{notify('刷新未完成，请检查网络')}
 }
-window.addEventListener('pagehide',closePrivate);window.addEventListener('pageshow',ev=>{if(ev.persisted)refresh(true)});
+window.addEventListener('pagehide',closePrivate);
+setInterval(async()=>{
+ if(document.hidden||!state?.can||busy||(modal&&modal!=='mail'))return;
+ if(modal==='mail'){refresh(true);return}
+ try{
+  const k=version,o=await getAlerts(selfName);
+  if(k!==version||busy||modal||document.hidden)return;
+  if(o.requests!==count('in'))refresh(true);
+  else if(alertError||o.challenges!==alerts.length||validAlerts().length!==alerts.length)checkAlerts()
+ }catch{}
+},60000);
+window.addEventListener('online',()=>refresh(true));window.addEventListener('pageshow',ev=>{if(ev.persisted)refresh(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)closePrivate();else refresh(true)});
 window.addEventListener('focus',()=>refresh(false));
 window.addEventListener('storage',e=>{if(e.key==='jc7:portrait_changed:'+selfName&&!document.hidden)refresh(true)});
