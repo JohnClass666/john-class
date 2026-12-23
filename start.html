@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#42b8d9">
 <meta name="author" content="John Class">
 <meta name="copyright" content="© John Class">
-<meta name="jc-version" content="2026.12.18-savanna">
+<meta name="jc-version" content="2026.12.23-pair-13">
 <title>John Class · 草原初见</title>
-<meta name="jc-sync" content="05b-20261221"><script src="camp-config.js?v=0512"></script><script src="jc-study.js?v=20261221b"></script><script>
+<meta name="jc-sync" content="08-20261221"><script data-cfasync="false" defer src="camp-config.js?v=1223pair13"></script><script data-cfasync="false" defer src="jc-study.js?v=1223pair13"></script><script data-cfasync="false">
 /* © John Class · 使用正式入口，保留微信分享参数。 */
 const jcPrimary = location.origin === 'https://johnclass666.github.io' &&
   (location.pathname === '/john-class' || location.pathname.startsWith('/john-class/'));
@@ -19,6 +19,7 @@ if (jcPrimary && location.pathname === '/john-class') {
   base.href = '/john-class/';
   document.head.appendChild(base);
 }
+const jcBackup = location.origin === 'https://john-class.pages.dev';
 const jcRun = jcOfficial;
 if(jcRun)document.documentElement.setAttribute('data-jc','live');
 </script>
@@ -85,7 +86,32 @@ button:focus-visible,a:focus-visible{outline:3px solid #065f5e}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .btn:disabled{cursor:wait;filter:saturate(.75)}
 </style>
-<style>#jcPublicBoard{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:0 12px;font-size:13px;font-weight:800;color:#573311;background:#fff5d9ed;box-shadow:0 1px 5px #47291238;border-radius:22px;pointer-events:auto;text-decoration:none}footer{z-index:15;pointer-events:none;bottom:max(6px,env(safe-area-inset-bottom,0px));height:36px}@media(max-height:660px){#jcPublicBoard{min-height:29px;font-size:12px}footer{height:30px;bottom:max(1px,env(safe-area-inset-bottom,0px))}}</style></head>
+<style>#jcPublicBoard{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:0 12px;font-size:13px;font-weight:800;color:#573311;background:#fff5d9ed;box-shadow:0 1px 5px #47291238;border-radius:22px;pointer-events:auto;text-decoration:none}footer{z-index:15;pointer-events:none;bottom:max(6px,env(safe-area-inset-bottom,0px));height:36px}@media(max-height:660px){#jcPublicBoard{min-height:29px;font-size:12px}footer{height:30px;bottom:max(1px,env(safe-area-inset-bottom,0px))}}</style><style>
+footer{display:flex;gap:9px;justify-content:center;align-items:center}
+#dual-open{background:#fff5d9f7;color:#633113;border:none;display:inline-flex;justify-content:center;align-items:center;min-height:35px;border-radius:25px;padding:0 14px;font-size:13px;font-weight:800;box-shadow:0 1px 5px #47291238;pointer-events:auto;cursor:pointer}
+@media(max-height:660px){#dual-open{min-height:29px;font-size:12px}}
+#dual{z-index:60;position:fixed;inset:0;display:flex;align-items:flex-start;overflow:auto;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));background:#2d1e13a8;-webkit-overflow-scrolling:touch}
+.dual-card{position:relative;margin:auto;min-width:0;width:min(100%,368px);padding:14px clamp(17px,5vw,24px) 18px;box-shadow:0 5px #bf6a22,0 16px 44px #3c260975;background:linear-gradient(#fffef4,#ffedc6);color:#592b15;border:2px solid #ffe09c;border-radius:27px;text-align:left;line-height:1.55}
+.dual-top{display:flex;justify-content:space-between;align-items:center}
+#dual-site{font-size:13px;font-weight:800;color:#00786c}
+#dual-close{font-size:27px;color:#7f4d26;background:#f8e7c8;border-radius:50%;border:0;width:36px;height:36px;line-height:30px;padding:0}
+#dual-title{font-size:22px;margin:4px 0 6px}
+#dual p{font-size:14px;color:#80522e}
+#dual label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+#dual input,#dual-code{height:46px;color:#512a12;text-align:left;font-size:16px;letter-spacing:0;width:100%;font-weight:600}
+#dual-code{display:block;resize:none;font:600 16px/1.42 ui-monospace,monospace;height:64px;border-radius:14px;border:1px solid #dfaf67;background:#fffaf2;padding:8px 10px;overflow-wrap:anywhere;word-break:break-all;user-select:text;-webkit-user-select:text}
+#dual .btn{margin:15px 0 9px;min-height:45px;height:auto;letter-spacing:0;font-size:16px;padding:8px 10px}
+#dual a,#dual .dual-plain{display:block;text-align:center;font-size:14px;color:#056c62;padding:9px 0;font-weight:700;border:none;background:none;width:100%;text-decoration:none}
+#dual button{cursor:pointer}
+#dual button:disabled{opacity:.64}
+#dual a{border-radius:16px;background:#fff9ec;box-shadow:0 1px 3px #89500825;margin-top:16px}
+#dual #dual-revoke{color:#985023;font-weight:500}
+#dual #dual-status{font-weight:650;color:#ae4319;margin-top:10px}
+#dual #dual-status.ok{color:#007768}
+#dual #dual-status:empty{display:none}
+#dual-timer{float:right;color:#b24818}
+#dual #dual-toggle{margin-top:10px;border-top:1px dashed #dba86996;padding-top:13px;padding-bottom:0}
+</style></head>
 <body>
 <section id="jcGate" aria-label="John Class 官方入口">
   <div>
@@ -112,21 +138,81 @@ button:focus-visible,a:focus-visible{outline:3px solid #065f5e}
 <form class="inner" id="entry" novalidate>
 <label style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;margin:0 auto;min-height:23px"><input style="appearance:auto;width:16px;height:16px;padding:0;box-shadow:none;accent-color:#087867;margin:0" type="checkbox" id="jcNew">首次来，创建新昵称</label>
 <input type="text" id="nameInp" aria-label="你的昵称" placeholder="输入你的昵称" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="hint" required>
-<button type="submit" class="btn" id="enterBtn">开始学习<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.6a2 2 0 0 1 3-1.7l13 8.4a2 2 0 0 1 0 3.4L9 22.1a2 2 0 0 1-3-1.7Z"/></svg></button>
+<button type="submit" class="btn" id="enterBtn" disabled>开始学习<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.6a2 2 0 0 1 3-1.7l13 8.4a2 2 0 0 1 0 3.4L9 22.1a2 2 0 0 1-3-1.7Z"/></svg></button>
 <p class="hint" id="hint" aria-live="polite">老学员直接输入原昵称</p>
 </form>
 
 </section>
-<footer><a href="teacher.html" id="jcPublicBoard">访客进入草原论坛 →</a></footer>
+<footer><a href="teacher.html" id="jcPublicBoard">访客进入草原论坛 →</a><button type="button" id="dual-open">双站登录</button></footer>
 </main>
-<script>
+<div id="dual" hidden>
+ <section class="dual-card" role="dialog" aria-modal="true" aria-labelledby="dual-title">
+  <div class="dual-top"><span id="dual-site"></span><button id="dual-close" type="button" aria-label="关闭">×</button></div>
+  <h2 id="dual-title">双站登录</h2>
+  <p id="dual-desc"></p>
+  <label for="dual-name">原昵称</label>
+  <input id="dual-name" maxlength="80" type="text" placeholder="输入原来的昵称" autocomplete="off" spellcheck="false">
+  <div id="dual-from" hidden>
+   <button id="dual-issue" class="btn" type="button">生成一次性授权码</button>
+   <div id="dual-has" hidden>
+    <label for="dual-code">一次性授权码 <span id="dual-timer"></span></label>
+    <textarea id="dual-code" spellcheck="false" readonly rows="2" autocapitalize="none" autocomplete="off"></textarea>
+    <button id="dual-copy" class="btn" type="button">复制授权码</button>
+    <a id="dual-go" referrerpolicy="no-referrer" rel="noreferrer"></a>
+   </div>
+   <button id="dual-revoke" class="dual-plain" type="button">撤销附加授权和未使用的码</button>
+  </div>
+  <div id="dual-to" hidden>
+   <label for="dual-paste">一次性授权码</label>
+   <input id="dual-paste" type="text" placeholder="长按粘贴授权码" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64">
+   <button id="dual-redeem" class="btn" type="button">授权并进入</button>
+   <a id="dual-get" referrerpolicy="no-referrer" rel="noreferrer"></a>
+  </div>
+  <p id="dual-status" role="status" aria-live="polite"></p>
+  <button id="dual-toggle" type="button" class="dual-plain"></button>
+ </section>
+</div>
+
+<script data-cfasync="false">
 if (jcRun) {
 (function(){
 
 document.getElementById('matte').src=document.getElementById('scene').src;
 const field=document.getElementById('nameInp'), hint=document.getElementById('hint'), card=document.getElementById('tag'), entry=document.getElementById('entry'), submitBtn=document.getElementById('enterBtn');
 const hintText=hint.textContent,btnText=submitBtn.innerHTML;
-let composing=false;
+let composing=false, booted=false;
+// Keep the input and the forum usable while the two deferred scripts load.
+const board=document.getElementById('jcPublicBoard');
+if(jcBackup)board.href='/teacher';
+function ready(){
+  const conf=window.JCCampConfig, api=window.JCStudy;
+  return !!(conf && conf.url && conf.key && api && api.allowed && typeof api.login==='function');
+}
+function retryLogin(){
+  if(booted) return;
+  hint.classList.add('invalid');
+  hint.textContent='登录组件加载慢，请点上方重试';
+  submitBtn.textContent='重新加载登录页';
+  submitBtn.disabled=false;
+}
+function finishBoot(){
+  if(!ready()){retryLogin();return;}
+  booted=true;
+  clearTimeout(slow);
+  submitBtn.innerHTML=btnText;
+  submitBtn.disabled=false;
+  hint.classList.remove('invalid');
+  hint.textContent=hintText;
+}
+submitBtn.textContent='准备登录中…';
+const slow=setTimeout(retryLogin,8000);
+document.addEventListener('DOMContentLoaded',finishBoot,{once:true});
+window.addEventListener('pageshow',function(e){
+  if(e.persisted && booted){
+    submitBtn.disabled=false;submitBtn.innerHTML=btnText;
+    card.classList.remove('happy');field.readOnly=false;
+  }
+});
 function entryError(message){
   hint.classList.add('invalid');hint.textContent=message;
   submitBtn.disabled=false;submitBtn.innerHTML=btnText;
@@ -134,7 +220,7 @@ function entryError(message){
   field.setAttribute('aria-invalid','true');field.focus();
 }
 field.addEventListener('input',()=>{
-  hint.classList.remove('invalid');hint.textContent=hintText;field.removeAttribute('aria-invalid');
+  if(booted){hint.classList.remove('invalid');hint.textContent=hintText;field.removeAttribute('aria-invalid');}
 });
 field.addEventListener('compositionstart',()=>composing=true);
 field.addEventListener('compositionend',()=>composing=false);
@@ -160,12 +246,138 @@ function lsRemove(k){try{localStorage.removeItem(k);}catch(e){}}
   if(prefill){ document.getElementById('nameInp').value = prefill; }
 })();
 
-var SB_URL='https://ghunrrtrdgicbmixsqrc.supabase.co';
-var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdodW5ycnRyZGdpY2JtaXhzcXJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3Mzg3OTMsImV4cCI6MjA5NjMxNDc5M30.n3_yRr6iR0gtEo7HSxGWO1jBGs1aaALAchVhqjgnOqs';
+// 授权只在官方登录页发起。两个站点不交换设备凭证，链接不携带昵称或授权码。
+const dualEntry=(()=>{
+ const el=id=>document.getElementById('dual'+(id?'-'+id:''));
+ const panel=el(''),nick=el('name'),ticket=el('paste'),code=el('code'),status=el('status');
+ const here=jcBackup?'备用站':'主站',there=jcBackup?'主站':'备用站';
+ const other=jcBackup?'https://johnclass666.github.io/john-class/start.html':'https://john-class.pages.dev/start';
+ let mode='to',interval,end=0,busy=false,oldFocus;
+ el('site').textContent='John Class · '+here;
+ el('go').href=other+'?jc=receive&v=13';el('go').textContent='去'+there+'粘贴授权码 →';
+ el('get').href=other+'?jc=manage&v=13';el('get').textContent='去'+there+'取授权码 →';
+ const show=(message,ok=false)=>{status.textContent=message;status.classList.toggle('ok',ok)};
+ function erase(){
+  clearInterval(interval);code.value='';end=0;el('has').hidden=true;el('issue').hidden=false;
+ }
+ function layout(next){
+  erase();ticket.value='';mode=next;
+  const owner=mode==='from';show('');
+  el('from').hidden=!owner;el('to').hidden=owner;
+  el('title').textContent=owner?'给另一个入口授权':'在'+here+'登录';
+  el('desc').textContent=owner?'请在原来能登录的微信或浏览器里生成。仅限自己使用，别发给别人。新入口用码成功后，会替换旧的附加授权。':'先在已绑定的入口取码，再在这里粘贴。两边共用原有进度，无需重新注册。';
+  el('toggle').textContent=owner?'我已经有授权码了':'这里是原入口，我要生成或撤销授权';
+  panel.scrollTop=0
+ }
+ function open(next,name){
+  if(busy)return;
+  oldFocus=document.activeElement;nick.value=name||'';layout(next);panel.hidden=false;
+  document.querySelector('main').setAttribute('inert','');
+  el('close').focus({preventScroll:true})
+ }
+ function close(){
+  if(busy)return;
+  erase();ticket.value='';panel.hidden=true;document.querySelector('main').removeAttribute('inert');
+  if(oldFocus?.id==='dual-open')oldFocus.focus({preventScroll:true})
+ }
+ const validKey=x=>/^[0-9a-f]{64}$/.test(x||'');
+ function keyFor(user,create){
+  const label='jc_camp_key:'+user;
+  let current=lsGet(label);
+  if(validKey(current))return current;
+  if(!create)return '';
+  if(current)throw Error('原登录信息异常，请保留本机数据并联系 John。');
+  if(!window.crypto?.getRandomValues)throw Error('当前浏览器暂不支持授权。');
+  current=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+  lsSet(label,current);if(lsGet(label)!==current)throw Error('无法保存登录信息，请允许本站存储。');
+  return current
+ }
+ async function rpc(user,key,action,pass=''){
+  const cfg=window.JCCampConfig,ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+  const headers={apikey:cfg.key,'Content-Type':'application/json'};
+  if(cfg.key.startsWith('eyJ'))headers.Authorization='Bearer '+cfg.key;
+  try{
+   const res=await fetch(cfg.url+'/rest/v1/rpc/jc_entry_v13',{method:'POST',headers,credentials:'omit',signal:ctrl.signal,cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',body:JSON.stringify({p_actor:user,p_key:key,p_action:action,p_ticket:pass})});
+   if(!res.ok){if(res.status===404)return {state:'missing'};throw Error()}
+   return await res.json()
+  }catch{throw Error('没有收到确认。若刚才已提交授权码，请关闭此窗口，用原昵称登录试试。')}
+  finally{clearTimeout(timer)}
+ }
+ const clean=s=>s.toLowerCase().replace(/[\s-]/g,'');
+ function countdown(){
+   const t=Math.ceil((end-Date.now())/1000);
+   if(t<=0){erase();show('授权码已过期，请重新生成。');return}
+   el('timer').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+ }
+ function lock(value){
+  busy=value;for(const b of panel.querySelectorAll('button'))b.disabled=value;
+  nick.readOnly=ticket.readOnly=value;
+ }
+ async function run(action){
+  if(busy)return;
+  if(!ready())return show('登录组件尚未就绪，请稍后重试。');
+  const name=nick.value.trim(),to=action==='redeem',pass=to?clean(ticket.value):'';
+  if(!name||name==='同学'||name==='guest'||/[\u0000-\u001f\u007f<>]/.test(name))return show('请填入原来的昵称。');
+  if(to&&!/^[0-9a-f]{32}$/.test(pass))return show('请粘贴完整的 32 位授权码。');
+  if(action==='revoke'&&!confirm('撤销「'+name+'」的附加登录和未使用的授权码？原入口保留。'))return;
+  lock(true);show('正在确认…',true);
+  try{
+   const key=keyFor(name,to);
+   if(!key){show('这里没有这个昵称的绑定。请用原来登录时的设备和入口取码。');return}
+   const begin=Date.now(),r=await rpc(name,key,action,pass);
+   if(lsGet('jc_camp_key:'+name)!==key)throw Error('本机登录信息已变化，请重新打开登录页。');
+   if(r.state==='missing')return show('双站授权还未安装，请联系 John。');
+   if(to){
+    if(!['linked','original'].includes(r.state))return show('昵称与授权码不匹配，或授权码已失效。请核对后重试。');
+    ticket.value='';field.value=name;document.getElementById('jcNew').checked=false;
+    show('正在核对原来的学习进度…',true);
+    try{await window.JCStudy.login(name,false)}
+    catch{return show('已确认授权，进度同步暂未完成。请关闭此窗口，用原昵称重试，无需重新取码。')}
+    location.replace(jcBackup?'/?v=20261223pair13':'index.html');return
+   }
+   if(action==='revoke'&&r.state==='revoked'){erase();show('已撤销附加授权，原入口仍可使用。',true);return}
+   if(r.state!=='issued'||!/^[a-f0-9]{32}$/.test(r.ticket))return show('只有最早绑定的入口可以操作。请在那个入口使用原昵称。');
+   code.value=r.ticket.match(/.{8}/g).join(' ');el('has').hidden=false;el('issue').hidden=true;
+   show('5 分钟内有效，只能使用一次。',true);
+   end=begin+300000;interval=setInterval(countdown,1000);countdown()
+  }catch(err){show(err.message||'这次授权没有完成，请稍后再试。')}
+  finally{lock(false)}
+ }
+ el('copy').onclick=async()=>{
+  if(!code.value||Date.now()>=end)return countdown();
+  let ok=false;
+  try{await navigator.clipboard.writeText(clean(code.value));ok=true}
+  catch{try{code.focus();code.select();code.setSelectionRange(0,code.value.length);ok=document.execCommand('copy')}catch{}}
+  if(code.value)show(ok?'已复制。到另一个入口输入同一昵称，长按粘贴。':'请长按上面的授权码，全选并复制。',ok)
+ };
+ el('open').onclick=()=>open('from',field.value.trim());
+ el('close').onclick=close;
+ el('toggle').onclick=()=>layout(mode==='to'?'from':'to');
+ el('issue').onclick=()=>run('issue');el('revoke').onclick=()=>run('revoke');el('redeem').onclick=()=>run('redeem');
+ nick.oninput=()=>{erase();show('')};
+ ticket.oninput=()=>show('');
+ panel.addEventListener('click',e=>{if(busy&&e.target.closest('a'))e.preventDefault()});
+ panel.addEventListener('keydown',e=>{
+  if(e.key==='Escape')close();
+  if(e.key==='Enter'&&e.target===ticket){e.preventDefault();run('redeem')}
+ });
+ window.addEventListener('pagehide',()=>{erase();ticket.value=''});
+ document.addEventListener('visibilitychange',()=>{if(end&&!document.hidden)countdown()});
+ document.addEventListener('DOMContentLoaded',()=>{
+   const target=new URL(location.href).searchParams.get('jc');
+   if(target==='manage'||target==='receive')open(target==='manage'?'from':'to',field.value.trim())
+ },{once:true});
+ return open
+})();
+
 async function enter(){
   var input = document.getElementById('nameInp');
   var btn = document.getElementById('enterBtn');
-  var name = input.value.trim();if(btn.disabled)return;
+  var name = input.value.trim();if(btn.disabled||!document.getElementById('dual').hidden)return;
+  if(!booted){
+    const retry=jcBackup?'/start':'start.html';
+    location.replace(retry+'?v=20261223pair13&retry='+Date.now());return;
+  }
   if(!name){
     input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
     setTimeout(function(){input.classList.remove('shake');},400);
@@ -181,9 +393,14 @@ async function enter(){
   try{
     if(!window.JCStudy)throw Error('请刷新后重试。');
     await window.JCStudy.login(name,fresh);
-    location.replace('index.html');
+    location.replace(jcBackup?'/?v=20261223pair13':'index.html');
   }catch(e){
     var text=e.code?e.message:'连接未完成，请稍后重试。';
+    if(!fresh && (e.code==='device_readonly'||e.code==='device_required')){
+      entryError('请先给此入口授权');field.blur();field.removeAttribute('aria-invalid');
+      dualEntry('to',name);
+      return;
+    }
     entryError(text);
     if(text.length>19)alert(text);
     if(text.length>19)hint.textContent='请核对账号后再试。';
@@ -193,8 +410,8 @@ Object.assign(window,{entryError,lsGet,lsSet,lsRemove,enter});
 })();
 }
 </script>
-<script>
-if (jcRun) {
+<script data-cfasync="false">
+if (jcRun) document.addEventListener('DOMContentLoaded',function(){
   for (const src of ['audio.js','bgm-cross.js']) {
     const script=document.createElement('script');
     script.async=false;
@@ -202,7 +419,7 @@ if (jcRun) {
     script.src=src;
     document.body.appendChild(script);
   }
-}
+},{once:true});
 </script>
 </body>
 </html>
